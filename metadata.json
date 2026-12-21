@@ -1,0 +1,5 @@
+{
+  "name": "Fukuoka Airport Runway Capacity Studio",
+  "description": "Interactive dual close-parallel runway (16L/16R) capacity simulation workbench for Fukuoka Airport (RJFF), featuring ICAO/eWTS wake separation, Constrained Position Shifting, Monte Carlo risk analysis, saturation benchmarks, and BlueSky scenario export.",
+  "requestFramePermissions": []
+}
