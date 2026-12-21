@@ -1,6 +1,20 @@
 import React, { useState } from 'react';
-import { Maximize2, X } from 'lucide-react';
-import { FigureCategory, STUDY_FIGURES, StudyFigure } from '../sim/figuresCatalog';
+import { Download, Maximize2, X } from 'lucide-react';
+import {
+  FigureCategory,
+  HOURLY_PROFILE_FIGURES,
+  STUDY_FIGURES,
+  StudyFigure,
+} from '../sim/figuresCatalog';
+import { DemandCaseId, RawFlightRow, SimOptions } from '../sim/types';
+import { InteractiveStudyFigures } from './InteractiveStudyFigures';
+
+interface FiguresViewProps {
+  baseFlights: RawFlightRow[];
+  options: SimOptions;
+}
+
+type FiguresMode = 'interactive' | 'hourly' | 'archive';
 
 const CATEGORIES: Array<'All' | FigureCategory> = [
   'All',
@@ -10,100 +24,223 @@ const CATEGORIES: Array<'All' | FigureCategory> = [
   'Hourly Profiles',
 ];
 
-export const FiguresView: React.FC = () => {
+const HOURLY_CASE_TABS: Array<{ id: DemandCaseId; label: string }> = [
+  { id: 'PRESENT', label: 'Present (Dec 2026)' },
+  { id: 'FY2035_MID', label: 'FY2035 Mid (223k/yr)' },
+  { id: 'FY2035_HIGH', label: 'FY2035 High (240k/yr)' },
+];
+
+export const FiguresView: React.FC<FiguresViewProps> = ({ baseFlights, options }) => {
+  const [mode, setMode] = useState<FiguresMode>('interactive');
+  const [hourlyCase, setHourlyCase] = useState<DemandCaseId>('PRESENT');
   const [category, setCategory] = useState<'All' | FigureCategory>('All');
   const [lightbox, setLightbox] = useState<StudyFigure | null>(null);
   const [failedFiles, setFailedFiles] = useState<Record<string, boolean>>({});
 
-  const visible =
+  const visibleArchive =
     category === 'All'
       ? STUDY_FIGURES
       : STUDY_FIGURES.filter((f) => f.category === category);
 
+  const visibleHourly = HOURLY_PROFILE_FIGURES.filter((f) => f.demandCase === hourlyCase);
+  const hourlyGrid = visibleHourly.find((f) => f.scenarioCode === 'GRID');
+  const hourlyIndividuals = visibleHourly.filter((f) => f.scenarioCode !== 'GRID');
+
+  const renderFigureCard = (fig: StudyFigure, spanFull = false) => (
+    <article
+      key={fig.file}
+      className={`bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col ${
+        spanFull ? 'md:col-span-2' : ''
+      }`}
+    >
+      <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono text-slate-500">
+            {fig.category}
+            {fig.demandCase ? ` · ${fig.demandCase.replace('_', ' ')}` : ''}
+          </div>
+          <h2 className="text-sm font-semibold text-slate-900 truncate">{fig.title}</h2>
+        </div>
+        <button
+          type="button"
+          onClick={() => setLightbox(fig)}
+          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded transition-colors shrink-0 cursor-pointer"
+          aria-label={`Inspect ${fig.title} full size`}
+        >
+          <Maximize2 className="w-4 h-4" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setLightbox(fig)}
+        className="block w-full bg-white p-3 text-left cursor-zoom-in"
+      >
+        {failedFiles[fig.file] ? (
+          <div className="aspect-[16/10] w-full bg-slate-100 border border-slate-200 rounded flex flex-col items-center justify-center p-6 text-center">
+            <span className="text-xs font-mono text-slate-600">{fig.file}</span>
+            <span className="text-xs text-slate-500 mt-1">Figure asset unavailable</span>
+          </div>
+        ) : (
+          <img
+            src={`/figures/${fig.file}`}
+            alt={fig.title}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={() => setFailedFiles((prev) => ({ ...prev, [fig.file]: true }))}
+            className={`w-full h-auto object-contain mx-auto ${
+              spanFull ? 'max-h-[540px]' : 'max-h-[340px]'
+            }`}
+          />
+        )}
+      </button>
+
+      <div className="px-4 py-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed mt-auto">
+        {fig.caption}
+      </div>
+    </article>
+  );
+
   return (
     <div className="space-y-6">
-      {/* Header & Category Tabs */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900">
-            Published Study Figures Archive
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Pre-rendered high-resolution figures from the Fukuoka Airport (RJFF) dual-runway
-            capacity &amp; BlueSky verification study
-          </p>
+      {/* Top Mode Switch & Revised Word Documents Download Strip */}
+      <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-lg font-semibold text-slate-900">
+              Study Figures &amp; Documentation
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Live simulated Fig 1, Fig 6 &amp; Fig 7 across all demand cases, all 24 Fig 4 hourly
+              profiles, and revised Word study reports
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/docs/Fukuoka_Runway_Capacity_Study.docx"
+              download="Fukuoka_Runway_Capacity_Study.docx"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Study Methodology (.docx)
+            </a>
+            <a
+              href="/docs/Fukuoka_Findings.docx"
+              download="Fukuoka_Findings.docx"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-md transition-colors whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Findings &amp; Table Guide (.docx)
+            </a>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md">
-          {CATEGORIES.map((cat) => (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md">
             <button
-              key={cat}
               type="button"
-              onClick={() => setCategory(cat)}
+              onClick={() => setMode('interactive')}
               className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
-                category === cat
+                mode === 'interactive'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {cat}
+              Interactive Fig 1 · Fig 6 · Fig 7
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => setMode('hourly')}
+              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                mode === 'hourly'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Hourly Profiles (Fig 4 — All 24)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('archive')}
+              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                mode === 'archive'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              All Archived PNGs ({STUDY_FIGURES.length})
+            </button>
+          </div>
+
+          {mode === 'hourly' && (
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md">
+              {HOURLY_CASE_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setHourlyCase(tab.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                    hourlyCase === tab.id
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {mode === 'archive' && (
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                    category === cat
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Figures Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {visible.map((fig) => (
-          <article
-            key={fig.file}
-            className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col"
-          >
-            <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[11px] font-mono text-slate-500">{fig.category}</div>
-                <h2 className="text-sm font-semibold text-slate-900 truncate">{fig.title}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightbox(fig)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded transition-colors shrink-0 cursor-pointer"
-                aria-label={`Inspect ${fig.title} full size`}
-              >
-                <Maximize2 className="w-4 h-4" />
-              </button>
-            </div>
+      {/* Mode 1: Interactive Fig 1, Fig 6, Fig 7 for Present / FY2035 Mid / FY2035 High */}
+      {mode === 'interactive' && (
+        <InteractiveStudyFigures
+          baseFlights={baseFlights}
+          rotFactor={options.rotFactor}
+          csprMixedRule={options.csprMixedRule}
+          cpsK={options.cpsK}
+        />
+      )}
 
-            <button
-              type="button"
-              onClick={() => setLightbox(fig)}
-              className="block w-full bg-white p-3 text-left cursor-zoom-in"
-            >
-              {failedFiles[fig.file] ? (
-                <div className="aspect-[16/10] w-full bg-slate-100 border border-slate-200 rounded flex flex-col items-center justify-center p-6 text-center">
-                  <span className="text-xs font-mono text-slate-600">{fig.file}</span>
-                  <span className="text-xs text-slate-500 mt-1">Figure asset unavailable</span>
-                </div>
-              ) : (
-                <img
-                  src={`/figures/${fig.file}`}
-                  alt={fig.title}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  onError={() =>
-                    setFailedFiles((prev) => ({ ...prev, [fig.file]: true }))
-                  }
-                  className="w-full h-auto max-h-[340px] object-contain mx-auto"
-                />
-              )}
-            </button>
+      {/* Mode 2: All 24 Hourly Profiles (Fig 4) organized by Demand Case */}
+      {mode === 'hourly' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {hourlyGrid && renderFigureCard(hourlyGrid, true)}
+            {hourlyIndividuals.map((fig) => renderFigureCard(fig))}
+          </div>
+        </div>
+      )}
 
-            <div className="px-4 py-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed mt-auto">
-              {fig.caption}
-            </div>
-          </article>
-        ))}
-      </div>
+      {/* Mode 3: Full 38-Figure PNG Archive */}
+      {mode === 'archive' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {visibleArchive.map((fig) =>
+            renderFigureCard(fig, fig.scenarioCode === 'GRID')
+          )}
+        </div>
+      )}
 
       {/* Lightbox Modal */}
       {lightbox && (

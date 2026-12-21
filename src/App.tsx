@@ -182,7 +182,9 @@ export const App: React.FC = () => {
                 onInspectScenario={handleInspectScenario}
               />
             )}
-            {activeTab === 'figures' && <FiguresView />}
+            {activeTab === 'figures' && (
+              <FiguresView baseFlights={baseFlights} options={options} />
+            )}
             {activeTab === 'schedule' && (
               <ScheduleView flights={simRun.flights} metrics={simRun.metrics} />
             )}
