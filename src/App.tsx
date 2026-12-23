@@ -7,14 +7,16 @@ import { SimulatorView } from './components/SimulatorView';
 import { ComparisonView } from './components/ComparisonView';
 import { FiguresView } from './components/FiguresView';
 import { ScheduleView } from './components/ScheduleView';
+import { GuideView } from './components/GuideView';
 
-type TabId = 'simulator' | 'comparison' | 'figures' | 'schedule';
+type TabId = 'simulator' | 'comparison' | 'figures' | 'schedule' | 'guide';
 
 const NAV_ITEMS: Array<{ id: TabId; label: string }> = [
   { id: 'simulator', label: 'Simulator' },
   { id: 'comparison', label: 'Comparison' },
   { id: 'figures', label: 'Study Figures' },
   { id: 'schedule', label: 'Flight Schedule' },
+  { id: 'guide', label: 'Guide' },
 ];
 
 export const App: React.FC = () => {
@@ -188,6 +190,7 @@ export const App: React.FC = () => {
             {activeTab === 'schedule' && (
               <ScheduleView flights={simRun.flights} metrics={simRun.metrics} />
             )}
+            {activeTab === 'guide' && <GuideView />}
           </>
         )}
       </main>

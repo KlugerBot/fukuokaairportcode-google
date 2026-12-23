@@ -21,6 +21,8 @@ import {
   SimOptions,
   WakeScheme,
 } from '../sim/types';
+import { InfoTip } from './InfoTip';
+import { QUICK_TIPS } from '../sim/glossary';
 
 interface ComparisonViewProps {
   baseFlights: RawFlightRow[];
@@ -167,6 +169,18 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             ))}
           </div>
         </div>
+
+        <div className="w-full pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span><strong className="font-mono text-slate-700">Legacy</strong> = ICAO 3-class wake</span>
+          <span aria-hidden="true">·</span>
+          <span><strong className="font-mono text-slate-700">eWTS (WTG)</strong> = 7-group wake</span>
+          <span aria-hidden="true">·</span>
+          <span><strong className="font-mono text-slate-700">FCFS</strong> = First Come, First Served</span>
+          <span aria-hidden="true">·</span>
+          <span><strong className="font-mono text-slate-700">CPS</strong> = Constrained Position Shifting (max shift k)</span>
+          <span aria-hidden="true">·</span>
+          <span><strong className="font-mono text-slate-700">P95</strong> = worst-5% delay threshold</span>
+        </div>
       </div>
 
       {/* Charts Row */}
@@ -186,12 +200,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis
                   dataKey="code"
-                  tick={{ fontSize: 11, fill: '#475569', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#475569', fontFamily: 'Inter, sans-serif' }}
                   axisLine={{ stroke: '#cbd5e1' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -207,7 +221,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     borderColor: '#e2e8f0',
                     borderRadius: '6px',
                     fontSize: '12px',
-                    fontFamily: 'JetBrains Mono, monospace',
+                    fontFamily: 'Inter, sans-serif',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -232,13 +246,13 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis
                   dataKey="code"
-                  tick={{ fontSize: 11, fill: '#475569', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#475569', fontFamily: 'Inter, sans-serif' }}
                   axisLine={{ stroke: '#cbd5e1' }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 60]}
-                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -254,7 +268,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     borderColor: '#e2e8f0',
                     borderRadius: '6px',
                     fontSize: '12px',
-                    fontFamily: 'JetBrains Mono, monospace',
+                    fontFamily: 'Inter, sans-serif',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -330,15 +344,42 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <th className="py-2.5 px-4 font-semibold">Scenario</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Sat. Cap (/hr)</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Peak Served</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Mean ARR</th>
-                <th className="py-2.5 px-3 font-semibold text-right">P95 ARR</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Mean DEP</th>
-                <th className="py-2.5 px-3 font-semibold text-right">P95 DEP</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Crossings</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Curfew (&gt;22:00)</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Delay CO₂ (t)</th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Sat. Cap (/hr)
+                  <InfoTip text={QUICK_TIPS.satCap} />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Peak Served
+                  <InfoTip text={QUICK_TIPS.throughput} />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Mean ARR
+                  <InfoTip text="Mean arrival airborne holding delay across the day." />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  P95 ARR
+                  <InfoTip text="95th-percentile arrival holding (worst 5% hold longer than this)." />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Mean DEP
+                  <InfoTip text="Mean departure runway queue delay across the day." />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  P95 DEP
+                  <InfoTip text="95th-percentile departure queue delay (worst 5% wait longer)." />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Crossings
+                  <InfoTip text="Cross-apron flights crossing the other active runway (40 s block each)." />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Curfew (&gt;22:00)
+                  <InfoTip text={QUICK_TIPS.curfew} />
+                </th>
+                <th className="py-2.5 px-3 font-semibold text-right">
+                  Delay CO₂ (t)
+                  <InfoTip text={QUICK_TIPS.crossingsCo2} align="right" />
+                </th>
                 <th className="py-2.5 px-4 font-semibold text-right">Inspect</th>
               </tr>
             </thead>

@@ -32,6 +32,8 @@ import {
   WakeScheme,
 } from '../sim/types';
 import { RunwaySchematic } from './RunwaySchematic';
+import { InfoTip } from './InfoTip';
+import { QUICK_TIPS } from '../sim/glossary';
 
 interface SimulatorViewProps {
   options: SimOptions;
@@ -83,9 +85,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
         {/* Operating Policy / Scenario */}
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-700">
-            Operating Scenario
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-slate-700 inline-flex items-center">
+              Operating Scenario
+              <InfoTip text={QUICK_TIPS.scenario} align="left" />
+            </label>
+            <span className="text-[11px] font-mono text-slate-400">16R* = needs ALS</span>
+          </div>
           <div className="space-y-1.5">
             {SCENARIOS.map((sc) => {
               const selected = options.scenario === sc.id;
@@ -119,7 +125,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
         {/* Demand Case */}
         <div className="space-y-2 pt-3 border-t border-slate-200">
-          <label className="block text-xs font-semibold text-slate-700">Demand Forecast</label>
+          <label className="text-xs font-semibold text-slate-700 inline-flex items-center">
+            Demand Forecast
+            <InfoTip text={QUICK_TIPS.demandCase} align="left" />
+          </label>
           <div className="grid grid-cols-1 gap-1.5">
             {DEMAND_CASES.map((dc) => {
               const active = options.demandCase === dc.id;
@@ -147,9 +156,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
         {/* Wake Separation & Sequencing */}
         <div className="space-y-3 pt-3 border-t border-slate-200">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-slate-700 inline-flex items-center">
               Wake Turbulence Scheme
+              <InfoTip text={QUICK_TIPS.wakeScheme} align="left" />
             </label>
+            <p className="text-[11px] text-slate-500 leading-snug">
+              Legacy = 3-class ICAO (H/M/L) · eWTS = 7-group WTG spacing
+            </p>
             <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-md">
               {(
                 [
@@ -174,9 +187,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-slate-700 inline-flex items-center">
               Arrival Sequencing
+              <InfoTip text={QUICK_TIPS.seqMode} align="left" />
             </label>
+            <p className="text-[11px] text-slate-500 leading-snug">
+              FCFS = First Come, First Served · CPS = Constrained Position Shifting
+            </p>
             <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-md">
               {(
                 [
@@ -223,13 +240,17 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="rot-slider" className="text-xs font-semibold text-slate-700">
+              <label htmlFor="rot-slider" className="text-xs font-semibold text-slate-700 inline-flex items-center">
                 ROT Sensitivity Factor
+                <InfoTip text={QUICK_TIPS.rotFactor} align="left" />
               </label>
               <span className="text-xs font-mono tabular-nums font-semibold text-blue-700">
                 {options.rotFactor.toFixed(2)}×
               </span>
             </div>
+            <p className="text-[11px] text-slate-500 leading-snug">
+              Scales Runway Occupancy Time (touchdown-to-vacate &amp; takeoff roll)
+            </p>
             <input
               id="rot-slider"
               type="range"
@@ -248,9 +269,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-slate-700 inline-flex items-center">
               CSPR Mixed Rule (ARR↔DEP)
+              <InfoTip text={QUICK_TIPS.csprMixedRule} align="left" />
             </label>
+            <p className="text-[11px] text-slate-500 leading-snug">
+              Strict = no simultaneous takeoff &amp; landing across 16L/16R
+            </p>
             <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-md">
               {(
                 [
@@ -339,7 +364,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           {/* Curfew KPI */}
           <div className="bg-white border border-slate-200 rounded-lg p-4">
             <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>22:00 JST Curfew Breaches</span>
+              <span className="inline-flex items-center">
+                22:00 JST Curfew Breaches
+                <InfoTip text={QUICK_TIPS.curfew} align="left" />
+              </span>
               {curfewBreached ? (
                 <span className="inline-flex items-center gap-1 text-rose-700 font-medium">
                   <AlertTriangle className="w-3.5 h-3.5" /> Breach
@@ -368,7 +396,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
           {/* Throughput KPI */}
           <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <div className="text-xs text-slate-500">Busiest Served Hour</div>
+            <div className="text-xs text-slate-500 inline-flex items-center">
+              Busiest Served Hour
+              <InfoTip text={QUICK_TIPS.throughput} />
+            </div>
             <div className="mt-2 flex items-baseline">
               <span className="text-2xl font-mono font-bold tabular-nums text-slate-900">
                 {metrics.peak_served}
@@ -383,7 +414,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
           {/* Delays KPI */}
           <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <div className="text-xs text-slate-500">Mean Arrival / Departure Delay</div>
+            <div className="text-xs text-slate-500 inline-flex items-center">
+              Mean Arrival / Departure Delay
+              <InfoTip text={QUICK_TIPS.delay} />
+            </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-mono font-bold tabular-nums text-slate-900">
                 {formatDuration(metrics.avg_arr)}
@@ -400,7 +434,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
           {/* Crossings & CO2 KPI */}
           <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <div className="text-xs text-slate-500">Runway Crossings &amp; Delay CO₂</div>
+            <div className="text-xs text-slate-500 inline-flex items-center">
+              Runway Crossings &amp; Delay CO₂
+              <InfoTip text={QUICK_TIPS.crossingsCo2} align="right" />
+            </div>
             <div className="mt-2 flex items-baseline">
               <span className="text-2xl font-mono font-bold tabular-nums text-slate-900">
                 {metrics.co2_total_t.toFixed(1)}
@@ -440,13 +477,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'Inter, sans-serif' }}
                   axisLine={{ stroke: '#cbd5e1' }}
                   tickLine={false}
                 />
                 <YAxis
                   yAxisId="left"
-                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -459,7 +496,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'JetBrains Mono' }}
+                  tick={{ fontSize: 11, fill: '#64748b', fontFamily: 'Inter, sans-serif' }}
                   axisLine={false}
                   tickLine={false}
                   label={{
@@ -475,7 +512,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     borderColor: '#e2e8f0',
                     borderRadius: '6px',
                     fontSize: '12px',
-                    fontFamily: 'JetBrains Mono, monospace',
+                    fontFamily: 'Inter, sans-serif',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -549,7 +586,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
               <div className="p-3 bg-slate-50 rounded-md border border-slate-200/80">
-                <div className="text-xs text-slate-500">P(Curfew Breach) / Mean</div>
+                <div className="text-xs text-slate-500 inline-flex items-center">
+                  P(Curfew Breach) / Mean
+                  <InfoTip text={QUICK_TIPS.mcCurfew} align="left" />
+                </div>
                 <div className="mt-1 font-mono tabular-nums text-lg font-bold text-slate-900">
                   {(mcResult.curfew_prob * 100).toFixed(0)}%{' '}
                   <span className="text-xs font-normal text-slate-500">
@@ -563,7 +603,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               </div>
 
               <div className="p-3 bg-slate-50 rounded-md border border-slate-200/80">
-                <div className="text-xs text-slate-500">P(Arrival Diversion &gt;22:00)</div>
+                <div className="text-xs text-slate-500 inline-flex items-center">
+                  P(Arrival Diversion &gt;22:00)
+                  <InfoTip text={QUICK_TIPS.mcDivert} />
+                </div>
                 <div className="mt-1 font-mono tabular-nums text-lg font-bold text-slate-900">
                   {(mcResult.divert_prob * 100).toFixed(0)}%{' '}
                   <span className="text-xs font-normal text-slate-500">
@@ -576,7 +619,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               </div>
 
               <div className="p-3 bg-slate-50 rounded-md border border-slate-200/80">
-                <div className="text-xs text-slate-500">ROT-Limited Go-Around Prob.</div>
+                <div className="text-xs text-slate-500 inline-flex items-center">
+                  ROT-Limited Go-Around Prob.
+                  <InfoTip text={QUICK_TIPS.mcGoAround} />
+                </div>
                 <div
                   className={`mt-1 font-mono tabular-nums text-lg font-bold ${
                     mcResult.ga_prob > GA_LIMIT ? 'text-rose-700' : 'text-emerald-700'
@@ -591,7 +637,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               </div>
 
               <div className="p-3 bg-slate-50 rounded-md border border-slate-200/80">
-                <div className="text-xs text-slate-500">Pooled MC P95 Delay</div>
+                <div className="text-xs text-slate-500 inline-flex items-center">
+                  Pooled MC P95 Delay
+                  <InfoTip text={QUICK_TIPS.mcP95} align="right" />
+                </div>
                 <div className="mt-1 font-mono tabular-nums text-lg font-bold text-slate-900">
                   {formatDuration(mcResult.mc_p95_arr)}{' '}
                   <span className="text-xs font-normal text-slate-400">/</span>{' '}

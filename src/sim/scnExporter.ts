@@ -8,6 +8,7 @@ import {
   TYPE_INFO,
 } from './constants';
 import { formatTimeHMS } from './engine';
+import type { FlightArrivalSpacing } from './separation';
 import { DemandCaseId, ScenarioId, SimFlight } from './types';
 
 function pointOnFinal(lat: number, lon: number, distNm: number, brg: number): [number, number] {
@@ -83,7 +84,10 @@ export function generateBlueSkyScn(
   return lines.join('\n') + '\n';
 }
 
-export function generateResultsCsv(flights: SimFlight[]): string {
+export function generateResultsCsv(
+  flights: SimFlight[],
+  arrivalSepMap?: Map<number, FlightArrivalSpacing>
+): string {
   const header = [
     'flight_no',
     'movement',
@@ -96,14 +100,24 @@ export function generateResultsCsv(flights: SimFlight[]): string {
     'sched',
     'actual',
     'runway',
+    'prev_arr_callsign',
+    'prev_arr_rwy',
+    'prev_arr_geometry',
+    'prev_arr_min_nm',
+    'prev_arr_thr_nm',
+    'same_rwy_lead_callsign',
+    'same_rwy_lead_min_nm',
     'delay_s',
     'xing_rwy',
     'xing_wait_s',
     'ground_extra_s',
   ].join(',');
 
-  const rows = flights.map((f) =>
-    [
+  const rows = flights.map((f) => {
+    const sp = arrivalSepMap?.get(f.id);
+    const prevAny = sp?.prevAny ?? null;
+    const prevSame = sp?.prevSameRwy ?? null;
+    return [
       f.flight_no,
       f.movement,
       f.sector,
@@ -115,12 +129,19 @@ export function generateResultsCsv(flights: SimFlight[]): string {
       formatTimeHMS(f.sched_sec),
       formatTimeHMS(f.actual_sec),
       f.runway ?? '',
+      prevAny ? prevAny.lead.flight_no : '',
+      prevAny ? prevAny.lead.runway ?? '' : '',
+      prevAny ? (prevAny.sameRunway ? 'in-trail' : 'diagonal') : '',
+      prevAny ? prevAny.minDistNm.toFixed(2) : '',
+      prevAny ? prevAny.thrDistNm.toFixed(2) : '',
+      prevSame ? prevSame.lead.flight_no : '',
+      prevSame ? prevSame.minDistNm.toFixed(2) : '',
       f.delay_s.toFixed(1),
       f.xing_rwy ?? '',
       f.xing_wait_s.toFixed(1),
       f.ground_extra_s.toFixed(1),
-    ].join(',')
-  );
+    ].join(',');
+  });
 
   return [header, ...rows].join('\n') + '\n';
 }

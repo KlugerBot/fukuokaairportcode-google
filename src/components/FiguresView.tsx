@@ -61,14 +61,24 @@ export const FiguresView: React.FC<FiguresViewProps> = ({ baseFlights, options }
           </div>
           <h2 className="text-sm font-semibold text-slate-900 truncate">{fig.title}</h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setLightbox(fig)}
-          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded transition-colors shrink-0 cursor-pointer"
-          aria-label={`Inspect ${fig.title} full size`}
-        >
-          <Maximize2 className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <a
+            href={`/figures/${fig.file}`}
+            download={fig.file}
+            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded transition-colors"
+            aria-label={`Download ${fig.title} PNG`}
+          >
+            <Download className="w-4 h-4" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setLightbox(fig)}
+            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 rounded transition-colors cursor-pointer"
+            aria-label={`Inspect ${fig.title} full size`}
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <button
@@ -233,7 +243,7 @@ export const FiguresView: React.FC<FiguresViewProps> = ({ baseFlights, options }
         </div>
       )}
 
-      {/* Mode 3: Full 38-Figure PNG Archive */}
+      {/* Mode 3: Full 46-Figure PNG Archive */}
       {mode === 'archive' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {visibleArchive.map((fig) =>

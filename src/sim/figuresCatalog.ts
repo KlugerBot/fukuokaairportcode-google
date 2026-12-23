@@ -16,6 +16,7 @@ export interface StudyFigure {
 }
 
 const CORE_FIGURES: StudyFigure[] = [
+  // Fig 1: Mean Delays (All-Day & Peak Hour) — Present, FY2035 Mid, FY2035 High
   {
     file: 'fig1_present_day_delays_allday.png',
     title: 'Fig 1A. Present-Day Mean Delays (All-Day)',
@@ -32,6 +33,39 @@ const CORE_FIGURES: StudyFigure[] = [
     caption:
       'Departure and arrival delays restricted to movements scheduled during the present-day peak demand hour (17:00 JST).',
   },
+  {
+    file: 'fig1_fy2035_mid_delays_allday.png',
+    title: 'Fig 1C. FY2035 Mid Mean Delays (All-Day)',
+    category: 'Delays',
+    demandCase: 'FY2035_MID',
+    caption:
+      'Mean departure delay and arrival holding across all seven operating scenarios under FY2035 Mid demand (223,000 mov/yr, 07:00–22:00 JST).',
+  },
+  {
+    file: 'fig1_fy2035_mid_delays_peak.png',
+    title: 'Fig 1D. FY2035 Mid Mean Delays (Peak Hour)',
+    category: 'Delays',
+    demandCase: 'FY2035_MID',
+    caption:
+      'Peak-hour (17:00 JST) departure delay and arrival holding across all seven scenarios under FY2035 Mid demand (223,000 mov/yr).',
+  },
+  {
+    file: 'fig1_fy2035_high_delays_allday.png',
+    title: 'Fig 1E. FY2035 High Mean Delays (All-Day)',
+    category: 'Delays',
+    demandCase: 'FY2035_HIGH',
+    caption:
+      'Mean departure delay and arrival holding across all seven operating scenarios under FY2035 High demand (240,000 mov/yr, 07:00–22:00 JST).',
+  },
+  {
+    file: 'fig1_fy2035_high_delays_peak.png',
+    title: 'Fig 1F. FY2035 High Mean Delays (Peak Hour)',
+    category: 'Delays',
+    demandCase: 'FY2035_HIGH',
+    caption:
+      'Peak-hour (17:00 JST) departure delay and arrival holding across all seven scenarios under FY2035 High demand (240,000 mov/yr).',
+  },
+  // Fig 2 & Fig 3
   {
     file: 'fig2_delay_vs_demand_allday.png',
     title: 'Fig 2A. Delay vs Demand Growth (All-Day)',
@@ -60,6 +94,7 @@ const CORE_FIGURES: StudyFigure[] = [
     caption:
       'Peak-hour comparison of S3A (relaxed apron rules) against S3B (strict east/west apron assignment).',
   },
+  // Fig 5, Fig 6 (all 3 demand cases), Fig 7 (all 3 demand cases)
   {
     file: 'fig5_saturation_capacity.png',
     title: 'Fig 5. Saturation Capacity vs Official Benchmarks',
@@ -68,21 +103,54 @@ const CORE_FIGURES: StudyFigure[] = [
       'Steady-state maximum hourly throughput per scenario benchmarked against 35, 38, 40, and 45 mov/hr official FUK targets.',
   },
   {
+    file: 'fig6_wake_scheme_PRESENT.png',
+    title: 'Fig 6A. Legacy ICAO vs 7-Group WTG (eWTS) — Present',
+    category: 'Saturation & Wake',
+    demandCase: 'PRESENT',
+    caption:
+      'Monte Carlo mean arrival holding and departure delay comparing Legacy ICAO 3-class vs. 7-group eWTS under Present demand (175k/yr, FCFS).',
+  },
+  {
+    file: 'fig6_wake_scheme_FY2035_MID.png',
+    title: 'Fig 6B. Legacy ICAO vs 7-Group WTG (eWTS) — FY2035 Mid',
+    category: 'Saturation & Wake',
+    demandCase: 'FY2035_MID',
+    caption:
+      'Monte Carlo mean arrival holding and departure delay comparing Legacy ICAO 3-class vs. 7-group eWTS under FY2035 Mid demand (223k/yr, FCFS).',
+  },
+  {
     file: 'fig6_wake_scheme_FY2035_HIGH.png',
-    title: 'Fig 6. Legacy ICAO vs 7-Group WTG (eWTS) — FY2035 High',
+    title: 'Fig 6C. Legacy ICAO vs 7-Group WTG (eWTS) — FY2035 High',
     category: 'Saturation & Wake',
     demandCase: 'FY2035_HIGH',
     caption:
-      'Delay reduction achieved by transitioning from legacy 3-class ICAO wake separation to JCAB eWTS (7-group WTG) under FY2035 High demand.',
+      'Monte Carlo mean arrival holding and departure delay comparing Legacy ICAO 3-class vs. 7-group eWTS under FY2035 High demand (240k/yr, FCFS).',
+  },
+  {
+    file: 'fig7_cps_vs_fcfs_PRESENT.png',
+    title: 'Fig 7A. CPS vs FCFS Arrival Sequencing — Present',
+    category: 'Saturation & Wake',
+    demandCase: 'PRESENT',
+    caption:
+      'Monte Carlo mean arrival holding under FCFS vs. Constrained Position Shifting (k=2) for both Legacy and WTG wake under Present demand.',
+  },
+  {
+    file: 'fig7_cps_vs_fcfs_FY2035_MID.png',
+    title: 'Fig 7B. CPS vs FCFS Arrival Sequencing — FY2035 Mid',
+    category: 'Saturation & Wake',
+    demandCase: 'FY2035_MID',
+    caption:
+      'Monte Carlo mean arrival holding under FCFS vs. Constrained Position Shifting (k=2) for both Legacy and WTG wake under FY2035 Mid demand.',
   },
   {
     file: 'fig7_cps_vs_fcfs_FY2035_HIGH.png',
-    title: 'Fig 7. CPS vs FCFS Arrival Sequencing — FY2035 High',
+    title: 'Fig 7C. CPS vs FCFS Arrival Sequencing — FY2035 High',
     category: 'Saturation & Wake',
     demandCase: 'FY2035_HIGH',
     caption:
-      'Impact of Constrained Position Shifting (k=2) dynamic-programming arrival sequencing versus first-come-first-served under FY2035 High demand.',
+      'Monte Carlo mean arrival holding under FCFS vs. Constrained Position Shifting (k=2) for both Legacy and WTG wake under FY2035 High demand.',
   },
+  // Fig 8–12
   {
     file: 'fig8_p95_delay.png',
     title: 'Fig 8. Monte Carlo P95 Delay Distribution',
